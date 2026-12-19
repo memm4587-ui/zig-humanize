@@ -1,18 +1,21 @@
-//! By convention, root.zig is the root source file when making a package.
 const std = @import("std");
-const Io = std.Io;
 
-/// This is a documentation comment to explain the `printAnotherMessage` function below.
-///
-/// Accepting an `Io.Writer` instance is a handy way to write reusable code.
-pub fn printAnotherMessage(writer: *Io.Writer) Io.Writer.Error!void {
-    try writer.print("Run `zig build test` to run the tests.\n", .{});
+//"allocator" is needed to return the parsed string, "seconds" is taking values from user
+pub fn getS(allocator: std.mem.Allocator, seconds: u64) ![]u8 {
+    const leftover = seconds % 3600; //it is need for minutes and seconds
+
+    const hours = seconds / 3600;
+    const minutes = leftover / 60;
+    const sec = leftover % 60;
+
+    //parsing it in string adn return
+    return try std.fmt.allocPrint(allocator, "{d}h {d}m {d}s", .{ hours, minutes, sec });
 }
 
-pub fn add(a: i32, b: i32) i32 {
-    return a + b;
-}
+//test this shi
+test "is getS working?" {
+    const result = try getS(std.testing.allocator, 3680);
+    defer std.testing.allocator.free(result);
 
-test "basic add functionality" {
-    try std.testing.expect(add(3, 7) == 10);
+    try std.testing.expectEqualStrings("1h 1m 20s", result);
 }
